@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevSearch - Поисковик для разработчиков</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #000000;
+            --dark: #0a0a0a;
+            --gray-900: #111111;
+            --gray-800: #1a1a1a;
+            --gray-700: #2a2a2a;
+            --gray-600: #404040;
+            --gray-500: #666666;
+            --gray-400: #999999;
+            --gray-300: #cccccc;
+            --gray-200: #e5e5e5;
+            --gray-100: #f5f5f5;
+            --white: #ffffff;
+            --accent: #ffffff;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-light: rgba(255, 255, 255, 0.12);
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --error: #f87171;
+            --info: #60a5fa;
+            --code-bg: #0d1117;
+            --purple: #a855f7;
+            --pink: #ec4899;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--black);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        code, .code {
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-600);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-500);
+        }
+
+        /* Animated Background */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.7;
+        }
+
+        .gradient-orb {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            opacity: 0.1;
+            filter: blur(100px);
+            animation: float 20s infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .orb-1 {
+            background: linear-gradient(135deg, var(--purple), var(--pink));
+            top: -200px;
+            left: -200px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            background: linear-gradient(135deg, var(--info), var(--success));
+            bottom: -200px;
+            right: -200px;
+            animation-delay: 10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(100px, -100px) scale(1.1); }
+            66% { transform: translate(-100px, 100px) scale(0.9); }
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 24px;
+            transition: all 0.3s ease;
+        }
+
+        .nav.scrolled {
+            height: 50px;
+            background: rgba(0, 0, 0, 0.95);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .logo .code {
+            color: var(--success);
+            font-size: 24px;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: var(--gray-900);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--gray-800);
+            transform: scale(1.1);
+        }
+
+        .github-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--gray-900);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--gray-300);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .github-link:hover {
+            background: var(--gray-800);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        /* Main Hero Section */
+        .search-hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .search-title {
+            font-size: clamp(36px, 7vw, 72px);
+            font-weight: 800;
+            margin-bottom: 16px;
+            text-align: center;
+            letter-spacing: -2px;
+            animation: fadeInUp 0.8s ease;
+            background: linear-gradient(135deg, var(--white) 0%, var(--gray-400) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .terminal-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 45px;
+            background: var(--white);
+            margin-left: 8px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .search-subtitle {
+            font-size: 18px;
+            color: var(--gray-400);
+            margin-bottom: 12px;
+            text-align: center;
+            animation: fadeInUp 0.8s ease 0.1s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Search Stats Badge */
+        .search-stats-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 24px;
+            padding: 12px 24px;
+            background: var(--gray-900);
+            border: 1px solid var(--border-light);
+            border-radius: 100px;
+            margin-bottom: 48px;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .stat-mini {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-mini-value {
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        .stat-mini-label {
+            font-size: 13px;
+            color: var(--gray-400);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+        }
+
+        /* Search Container */
+        .search-container {
+            width: 100%;
+            max-width: 900px;
+            position: relative;
+            animation: fadeInUp 0.8s ease 0.3s both;
+        }
+
+        .search-wrapper {
+            position: relative;
+        }
+
+        .search-box {
+            width: 100%;
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 24px 28px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .search-box:hover {
+            border-color: var(--border-light);
+            background: rgba(26, 26, 26, 0.9);
+        }
+
+        .search-box.focused {
+            border-color: var(--white);
+            background: var(--gray-800);
+            transform: translateY(-2px);
+            box-shadow: 0 30px 80px rgba(255, 255, 255, 0.1);
+        }
+
+        .search-icon {
+            color: var(--gray-400);
+            width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .search-box.focused .search-icon {
+            color: var(--white);
+            transform: scale(1.1);
+        }
+
+        .search-input {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--white);
+            font-size: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 400;
+        }
+
+        .search-input::placeholder {
+            color: var(--gray-500);
+        }
+
+        .search-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-clear {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--gray-800);
+            border: 1px solid var(--border);
+            color: var(--gray-400);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-clear.active {
+            display: flex;
+        }
+
+        .search-clear:hover {
+            background: var(--gray-700);
+            color: var(--white);
+        }
+
+        .search-btn {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, var(--white) 0%, var(--gray-200) 100%);
+            border: none;
+            border-radius: 10px;
+            color: var(--black);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .search-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .search-btn:hover::before {
+            left: 100%;
+        }
+
+        .search-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Autocomplete Dropdown */
+        .autocomplete {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: var(--gray-900);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .autocomplete.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .autocomplete-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        .autocomplete-item:hover,
+        .autocomplete-item.selected {
+            background: var(--gray-800);
+            padding-left: 24px;
+        }
+
+        .autocomplete-icon {
+            color: var(--gray-500);
+            font-size: 16px;
+        }
+
+        .autocomplete-text {
+            flex: 1;
+            color: var(--gray-300);
+        }
+
+        .autocomplete-item:hover .autocomplete-text {
+            color: var(--white);
+        }
+
+        .autocomplete-type {
+            font-size: 11px;
+            padding: 2px 8px;
+            background: var(--gray-800);
+            border-radius: 4px;
+            color: var(--gray-400);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            margin-top: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+
+        .quick-label {
+            font-size: 13px;
+            color: var(--gray-500);
+            font-weight: 500;
+        }
+
+        .trending-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .trending-tag {
+            padding: 6px 12px;
+            background: var(--gray-900);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            color: var(--gray-400);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .trending-tag:hover {
+            background: var(--gray-800);
+            border-color: var(--white);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .trending-icon {
+            color: var(--warning);
+            font-size: 12px;
+        }
+
+        /* Programming Languages */
+        .languages-section {
+            margin-top: 32px;
+            animation: fadeInUp 0.8s ease 0.5s both;
+        }
+
+        .languages-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .languages-title {
+            font-size: 14px;
+            color: var(--gray-400);
+            font-weight: 500;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 4px;
+            padding: 2px;
+            background: var(--gray-900);
+            border-radius: 6px;
+        }
+
+        .view-btn {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: none;
+            color: var(--gray-500);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .view-btn.active {
+            background: var(--gray-800);
+            color: var(--white);
+        }
+
+        .languages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 12px;
+            max-width: 900px;
+        }
+
+        .languages-grid.list-view {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .lang-btn {
+            padding: 12px 16px;
+            background: var(--gray-900);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--gray-300);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lang-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.5s;
+        }
+
+        .lang-btn:hover::before {
+            left: 100%;
+        }
+
+        .lang-btn:hover {
+            background: var(--gray-800);
+            border-color: var(--border-light);
+            color: var(--white);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .lang-btn.active {
+            background: var(--white);
+            color: var(--black);
+            border-color: var(--white);
+        }
+
+        /* Resource Filters */
+        .resource-filters {
+            margin-top: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            animation: fadeInUp 0.8s ease 0.6s both;
+        }
+
+        .filter-chip {
+            padding: 10px 20px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            color: var(--gray-400);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .filter-chip::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+
+        .filter-chip:hover::before {
+            width: 100px;
+            height: 100px;
+        }
+
+        .filter-chip:hover {
+            border-color: var(--border-light);
+            color: var(--white);
+        }
+
+        .filter-chip.active {
+            background: var(--white);
+            color: var(--black);
+            border-color: var(--white);
+        }
+
+        /* Results Section */
+        .results-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+            display: none;
+            opacity: 0;
+        }
+
+        .results-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .results-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .results-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            background: var(--gray-900);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--gray-400);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--gray-800);
+            color: var(--white);
+        }
+
+        .result-card {
+            background: var(--gray-900);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--white), transparent);
+            transition: left 0.5s;
+        }
+
+        .result-card:hover::before {
+            left: 100%;
+        }
+
+        .result-card:hover {
+            background: var(--gray-800);
+            border-color: var(--border-light);
+            transform: translateX(4px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Loading State */
+        .loading-container {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .loading-container.active {
+            display: flex;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .loading-dot {
+            width: 12px;
+            height: 12px;
+            background: var(--white);
+            border-radius: 50%;
+            animation: loadingDot 1.4s ease infinite;
+        }
+
+        .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+        .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes loadingDot {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        /* Bottom Stats Bar */
+        .stats-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .stats-bar.hidden {
+            transform: translateY(100%);
+        }
+
+        /* History Sidebar */
+        .history-sidebar {
+            position: fixed;
+            right: -320px;
+            top: 60px;
+            width: 320px;
+            height: calc(100vh - 60px);
+            background: var(--gray-900);
+            border-left: 1px solid var(--border);
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 999;
+            overflow-y: auto;
+        }
+
+        .history-sidebar.active {
+            right: 0;
+        }
+
+        .history-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .history-clear {
+            font-size: 12px;
+            color: var(--gray-400);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .history-clear:hover {
+            color: var(--error);
+        }
+
+        .history-list {
+            padding: 12px;
+        }
+
+        .history-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: var(--gray-800);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            background: var(--gray-700);
+            transform: translateX(-4px);
+        }
+
+        .history-query {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .history-meta {
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+
+        /* Keyboard Shortcuts Modal */
+        .shortcuts-hint {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            padding: 12px 16px;
+            background: var(--gray-900);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 12px;
+            color: var(--gray-400);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: slideInRight 0.5s ease;
+            z-index: 100;
+        }
+
+        .shortcuts-hint.hidden {
+            display: none;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .kbd {
+            padding: 2px 6px;
+            background: var(--gray-800);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+        }
+
+        /* Tooltips */
+        [data-tooltip] {
+            position: relative;
+        }
+
+        [data-tooltip]::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 12px;
+            background: var(--gray-800);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        [data-tooltip]:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .search-stats-badge {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .languages-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .stats-bar {
+                gap: 16px;
+                padding: 12px;
+            }
+
+            .stat-label {
+                display: none;
+            }
+
+            .history-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+
+            .shortcuts-hint {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <canvas id="particles-canvas"></canvas>
+    <div class="gradient-orb orb-1"></div>
+    <div class="gradient-orb orb-2"></div>
+
+    <!-- Navigation -->
+    <nav class="nav" id="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="scrollToTop()">
+                <span class="code">&lt;/&gt;</span>
+                <span>DevSearch</span>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" onclick="toggleTheme()" data-tooltip="Сменить тему">
+                    🌙
+                </button>
+                <button class="theme-toggle" onclick="toggleHistory()" data-tooltip="История поиска">
+                    📜
+                </button>
+                <a href="https://github.com" target="_blank" class="github-link">
+                    ⭐ GitHub
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Search Section -->
+    <div class="search-hero">
+        <h1 class="search-title">
+            Поиск ресурсов для разработчиков
+            <span class="terminal-cursor"></span>
+        </h1>
+        <p class="search-subtitle">Документации, курсы, туториалы и примеры кода</p>
+
+        <!-- Live Stats Badge -->
+        <div class="search-stats-badge">
+            <div class="stat-mini">
+                <div class="live-dot"></div>
+                <span class="stat-mini-value" id="liveUsers">247</span>
+                <span class="stat-mini-label">онлайн</span>
+            </div>
+            <div class="stat-mini">
+                <span class="stat-mini-value" id="totalSearches">12.5K</span>
+                <span class="stat-mini-label">поисков сегодня</span>
+            </div>
+            <div class="stat-mini">
+                <span class="stat-mini-value">50+</span>
+                <span class="stat-mini-label">источников</span>
+            </div>
+        </div>
+
+        <!-- Search Container -->
+        <div class="search-container">
+            <div class="search-wrapper">
+                <div class="search-box" id="searchBox">
+                    <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input type="text" class="search-input" id="searchInput"
+                           placeholder="Попробуйте: React hooks, Python ML, Node.js API..."
+                           autocomplete="off">
+                    <div class="search-actions">
+                        <button class="search-clear" id="clearBtn" onclick="clearSearch()">✕</button>
+                        <button class="search-btn" onclick="performSearch()">
+                            Найти
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Autocomplete Dropdown -->
+                <div class="autocomplete" id="autocomplete"></div>
+            </div>
+
+            <!-- Quick Actions / Trending -->
+            <div class="quick-actions">
+                <span class="quick-label">🔥 Популярное:</span>
+                <div class="trending-tags">
+                    <button class="trending-tag" onclick="quickSearch('React hooks')">
+                        <span class="trending-icon">↗</span> React hooks
+                    </button>
+                    <button class="trending-tag" onclick="quickSearch('Python FastAPI')">
+                        <span class="trending-icon">↗</span> Python FastAPI
+                    </button>
+                    <button class="trending-tag" onclick="quickSearch('TypeScript')">
+                        <span class="trending-icon">↗</span> TypeScript
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Programming Languages -->
+        <div class="languages-section">
+            <div class="languages-header">
+                <span class="languages-title">Выберите язык программирования</span>
+                <div class="view-toggle">
+                    <button class="view-btn active" onclick="toggleView('grid')">⊞</button>
+                    <button class="view-btn" onclick="toggleView('list')">☰</button>
+                </div>
+            </div>
+            <div class="languages-grid" id="languagesGrid">
+                <button class="lang-btn" onclick="searchLanguage('Python')">Python</button>
+                <button class="lang-btn" onclick="searchLanguage('JavaScript')">JavaScript</button>
+                <button class="lang-btn" onclick="searchLanguage('Java')">Java</button>
+                <button class="lang-btn" onclick="searchLanguage('C++')">C++</button>
+                <button class="lang-btn" onclick="searchLanguage('TypeScript')">TypeScript</button>
+                <button class="lang-btn" onclick="searchLanguage('Go')">Go</button>
+                <button class="lang-btn" onclick="searchLanguage('Rust')">Rust</button>
+                <button class="lang-btn" onclick="searchLanguage('PHP')">PHP</button>
+                <button class="lang-btn" onclick="searchLanguage('Swift')">Swift</button>
+                <button class="lang-btn" onclick="searchLanguage('Kotlin')">Kotlin</button>
+                <button class="lang-btn" onclick="searchLanguage('Ruby')">Ruby</button>
+                <button class="lang-btn" onclick="searchLanguage('C#')">C#</button>
+            </div>
+        </div>
+
+        <!-- Resource Filters -->
+        <div class="resource-filters">
+            <button class="filter-chip" onclick="toggleFilter('docs')">📚 Документация</button>
+            <button class="filter-chip" onclick="toggleFilter('courses')">🎓 Курсы</button>
+            <button class="filter-chip" onclick="toggleFilter('tutorials')">📝 Туториалы</button>
+            <button class="filter-chip" onclick="toggleFilter('github')">💻 GitHub</button>
+            <button class="filter-chip" onclick="toggleFilter('videos')">🎥 Видео</button>
+            <button class="filter-chip" onclick="toggleFilter('books')">📖 Книги</button>
+            <button class="filter-chip" onclick="toggleFilter('challenges')">🏆 Задачи</button>
+            <button class="filter-chip" onclick="toggleFilter('playground')">🎮 Playground</button>
+        </div>
+    </div>
+
+    <!-- Results Container -->
+    <div class="results-container" id="resultsContainer">
+        <div class="results-header">
+            <div class="results-info">
+                <div>
+                    Найдено <span id="resultsCount">0</span> ресурсов за <span id="searchTime">0.00</span> сек
+                </div>
+            </div>
+            <div class="results-actions">
+                <button class="action-btn" onclick="sortResults('relevance')">По релевантности</button>
+                <button class="action-btn" onclick="sortResults('date')">По дате</button>
+                <button class="action-btn" onclick="exportResults()">📥 Экспорт</button>
+            </div>
+        </div>
+        <div id="resultsList"></div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-container" id="loadingContainer">
+        <div class="loading-dots">
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+        </div>
+        <div style="color: var(--gray-400); margin-top: 16px;">Ищем лучшие ресурсы...</div>
+    </div>
+
+    <!-- History Sidebar -->
+    <div class="history-sidebar" id="historySidebar">
+        <div class="history-header">
+            <span class="history-title">История поиска</span>
+            <span class="history-clear" onclick="clearHistory()">Очистить</span>
+        </div>
+        <div class="history-list" id="historyList"></div>
+    </div>
+
+    <!-- Keyboard Shortcuts Hint -->
+    <div class="shortcuts-hint" id="shortcutsHint">
+        Нажмите <kbd>/</kbd> для быстрого поиска или <kbd>?</kbd> для помощи
+    </div>
+
+    <!-- Bottom Stats Bar -->
+    <div class="stats-bar" id="statsBar">
+        <div class="stat-item">
+            <span class="stat-label">Источников:</span>
+            <span class="stat-value" id="sourcesCount">50+</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Документаций:</span>
+            <span class="stat-value" id="docsCount">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Репозиториев:</span>
+            <span class="stat-value" id="reposCount">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Курсов:</span>
+            <span class="stat-value" id="coursesCount">0</span>
+        </div>
+    </div>
+
+    <script>
+        // Particles Background
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        const connections = [];
+        const particleCount = 100;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = Math.random() * 1.5;
+                this.alpha = Math.random() * 0.5 + 0.2;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.alpha})`;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+
+            // Draw connections
+            particles.forEach((p1, i) => {
+                particles.slice(i + 1).forEach(p2 => {
+                    const distance = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+                    if (distance < 100) {
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${0.1 * (1 - distance / 100)})`;
+                        ctx.stroke();
+                    }
+                });
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        const searchBox = document.getElementById('searchBox');
+        const clearBtn = document.getElementById('clearBtn');
+        const autocomplete = document.getElementById('autocomplete');
+
+        // Focus effects
+        searchInput.addEventListener('focus', () => {
+            searchBox.classList.add('focused');
+        });
+
+        searchInput.addEventListener('blur', () => {
+            searchBox.classList.remove('focused');
+            setTimeout(() => {
+                autocomplete.classList.remove('active');
+            }, 200);
+        });
+
+        // Input handling
+        searchInput.addEventListener('input', (e) => {
+            if (e.target.value.length > 0) {
+                clearBtn.classList.add('active');
+                showAutocomplete(e.target.value);
+            } else {
+                clearBtn.classList.remove('active');
+                autocomplete.classList.remove('active');
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Quick search with /
+            if (e.key === '/' && !searchInput.matches(':focus')) {
+                e.preventDefault();
+                searchInput.focus();
+            }
+
+            // Submit with Enter
+            if (e.key === 'Enter' && searchInput.matches(':focus')) {
+                performSearch();
+            }
+
+            // Clear with Escape
+            if (e.key === 'Escape') {
+                clearSearch();
+                searchInput.blur();
+            }
+
+            // Show help with ?
+            if (e.key === '?' && !searchInput.matches(':focus')) {
+                e.preventDefault();
+                showHelp();
+            }
+        });
+
+        // Autocomplete functionality
+        async function showAutocomplete(query) {
+            try {
+                const response = await fetch(`http://localhost:5000/dev/autocomplete?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+
+                if (data.suggestions && data.suggestions.length > 0) {
+                    autocomplete.innerHTML = data.suggestions.map(suggestion => `
+                        <div class="autocomplete-item" onclick="selectSuggestion('${suggestion.query}')">
+                            <span class="autocomplete-icon">${suggestion.icon || '🔍'}</span>
+                            <span class="autocomplete-text">${suggestion.query}</span>
+                            <span class="autocomplete-type">${suggestion.type || 'поиск'}</span>
+                        </div>
+                    `).join('');
+                    autocomplete.classList.add('active');
+                }
+            } catch (error) {
+                // Fallback suggestions
+                const fallbackSuggestions = [
+                    `${query} tutorial`,
+                    `${query} documentation`,
+                    `${query} examples`,
+                    `${query} best practices`
+                ];
+
+                autocomplete.innerHTML = fallbackSuggestions.map(s => `
+                    <div class="autocomplete-item" onclick="selectSuggestion('${s}')">
+                        <span class="autocomplete-icon">🔍</span>
+                        <span class="autocomplete-text">${s}</span>
+                        <span class="autocomplete-type">suggestion</span>
+                    </div>
+                `).join('');
+                autocomplete.classList.add('active');
+            }
+        }
+
+        function selectSuggestion(suggestion) {
+            searchInput.value = suggestion;
+            autocomplete.classList.remove('active');
+            performSearch();
+        }
+
+        // Clear search
+        function clearSearch() {
+            searchInput.value = '';
+            clearBtn.classList.remove('active');
+            autocomplete.classList.remove('active');
+        }
+
+        // Quick search
+        function quickSearch(query) {
+            searchInput.value = query;
+            performSearch();
+        }
+
+        // Language search
+        function searchLanguage(language) {
+            searchInput.value = language;
+            event.target.classList.add('active');
+            performSearch();
+        }
+
+        // View toggle
+        function toggleView(view) {
+            const grid = document.getElementById('languagesGrid');
+            const buttons = document.querySelectorAll('.view-btn');
+
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (view === 'list') {
+                grid.classList.add('list-view');
+            } else {
+                grid.classList.remove('list-view');
+            }
+        }
+
+        // Filter management
+        let activeFilters = new Set();
+
+        function toggleFilter(filter) {
+            const chip = event.target;
+            if (activeFilters.has(filter)) {
+                activeFilters.delete(filter);
+                chip.classList.remove('active');
+            } else {
+                activeFilters.add(filter);
+                chip.classList.add('active');
+            }
+        }
+
+        // History management
+        let searchHistory = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+
+        function addToHistory(query) {
+            searchHistory = [
+                { query, timestamp: new Date().toISOString() },
+                ...searchHistory.filter(h => h.query !== query).slice(0, 19)
+            ];
+            localStorage.setItem('searchHistory', JSON.stringify(searchHistory));
+            updateHistoryUI();
+        }
+
+        function updateHistoryUI() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = searchHistory.map(item => `
+                <div class="history-item" onclick="quickSearch('${item.query}')">
+                    <div class="history-query">${item.query}</div>
+                    <div class="history-meta">${formatTime(item.timestamp)}</div>
+                </div>
+            `).join('');
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(minutes / 60);
+            const days = Math.floor(hours / 24);
+
+            if (minutes < 1) return 'Только что';
+            if (minutes < 60) return `${minutes} мин назад`;
+            if (hours < 24) return `${hours} ч назад`;
+            return `${days} дн назад`;
+        }
+
+        function toggleHistory() {
+            const sidebar = document.getElementById('historySidebar');
+            sidebar.classList.toggle('active');
+            updateHistoryUI();
+        }
+
+        function clearHistory() {
+            searchHistory = [];
+            localStorage.removeItem('searchHistory');
+            updateHistoryUI();
+        }
+
+        // Main search function
+        async function performSearch() {
+            const query = searchInput.value.trim();
+            if (!query) return;
+
+            // Add to history
+            addToHistory(query);
+
+            // Show loading
+            document.getElementById('loadingContainer').classList.add('active');
+            document.getElementById('resultsContainer').classList.remove('active');
+
+            const params = {
+                query: query,
+                filters: Array.from(activeFilters)
+            };
+
+            try {
+                const response = await fetch('http://localhost:5000/dev/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(params)
+                });
+                const data = await response.json();
+                displayResults(data);
+            } catch (error) {
+                console.error('Error:', error);
+                displayDemoResults();
+            }
+        }
+
+        // Display results
+        function displayResults(data) {
+            document.getElementById('loadingContainer').classList.remove('active');
+            document.getElementById('resultsContainer').classList.add('active');
+
+            document.getElementById('resultsCount').textContent = data.total || 0;
+            document.getElementById('searchTime').textContent = data.search_time || '0.00';
+
+            const resultsList = document.getElementById('resultsList');
+            resultsList.innerHTML = '';
+
+            if (data.results && data.results.length > 0) {
+                data.results.forEach((result, index) => {
+                    const card = createResultCard(result);
+                    card.style.animationDelay = `${index * 0.05}s`;
+                    resultsList.appendChild(card);
+                });
+            }
+
+            // Update stats
+            if (data.stats) {
+                document.getElementById('docsCount').textContent = data.stats.docs || 0;
+                document.getElementById('reposCount').textContent = data.stats.repos || 0;
+                document.getElementById('coursesCount').textContent = data.stats.courses || 0;
+            }
+        }
+
+        // Create result card
+        function createResultCard(result) {
+            const card = document.createElement('div');
+            card.className = 'result-card';
+            card.style.animation = 'fadeInUp 0.5s ease both';
+
+            const typeBadge = result.type ? `<span class="result-type-badge ${result.type}">${result.type}</span>` : '';
+            const langBadge = result.language ? `<span class="result-lang">${result.language}</span>` : '';
+
+            card.innerHTML = `
+                <div class="result-header">
+                    ${typeBadge}
+                    ${langBadge}
+                </div>
+                <a href="${result.link || '#'}" class="result-title" target="_blank">
+                    ${result.title || 'Загрузка...'}
+                </a>
+                <div class="result-description">
+                    ${result.description || 'Загрузка описания...'}
+                </div>
+                <div class="result-meta">
+                    <span>⭐ ${result.stars || 0}</span>
+                    <span>📅 ${result.updated || 'Недавно'}</span>
+                    <span>🔗 ${result.source || ''}</span>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Demo results
+        function displayDemoResults() {
+            const demoData = {
+                total: 42,
+                search_time: 0.38,
+                results: [
+                    {
+                        type: 'docs',
+                        language: 'Python',
+                        title: '📚 Python Official Documentation',
+                        description: 'Официальная документация Python 3.12. Полное руководство.',
+                        link: 'https://docs.python.org',
+                        stars: 15000,
+                        updated: '2 дня назад',
+                        source: 'python.org'
+                    }
+                ],
+                stats: {
+                    docs: 12,
+                    repos: 25,
+                    courses: 8
+                }
+            };
+
+            displayResults(demoData);
+        }
+
+        // Live stats updates
+        function updateLiveStats() {
+            const users = document.getElementById('liveUsers');
+            const searches = document.getElementById('totalSearches');
+
+            // Simulate live data
+            users.textContent = Math.floor(200 + Math.random() * 100);
+            searches.textContent = (parseFloat(searches.textContent.replace('K', '')) + 0.1).toFixed(1) + 'K';
+        }
+
+        setInterval(updateLiveStats, 5000);
+
+        // Scroll effects
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Initialize
+        window.addEventListener('load', () => {
+            searchInput.focus();
+            updateHistoryUI();
+
+            // Hide shortcuts hint after 5 seconds
+            setTimeout(() => {
+                document.getElementById('shortcutsHint').classList.add('hidden');
+            }, 5000);
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Theme toggle (placeholder)
+        function toggleTheme() {
+            // Здесь можно добавить переключение темы
+            alert('Светлая тема в разработке');
+        }
+
+        // Export results
+        function exportResults() {
+            // Здесь можно добавить экспорт результатов
+            alert('Экспорт результатов в разработке');
+        }
+
+        // Sort results
+        function sortResults(by) {
+            // Здесь можно добавить сортировку
+            console.log('Sorting by:', by);
+        }
+    </script>
+</body>
+</html>
